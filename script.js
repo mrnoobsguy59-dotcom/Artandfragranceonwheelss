@@ -191,7 +191,9 @@ function getVehicleServicePrice(detail, service) {
 
   if (!vehiclePrices) return 0;
 
-  return vehiclePrices.compact?.[service] ?? 0;
+  const size = detail.vehicleSize || 'compact';
+
+  return vehiclePrices[size]?.[service] ?? 0;
 }
 
 function getCabExteriorPrice(detail, service) {
@@ -941,7 +943,12 @@ function populateVehicleServiceFields() {
   const options = {
     type: [['', 'Select vehicle type'], ['sedan', 'Sedan'], ['suv', 'SUV'], ['truck', 'Truck'], ['van', 'Van'], ['miniVan', 'Mini van'], ['luxury', 'Luxury / Premium'], ['dayCab', 'Day cab'], ['sleeperCab', 'Sleeper cab']],
     size: [['', 'Select vehicle size'], ['compact', 'Compact'], ['mid', 'Mid-size'], ['full', 'Full-size'], ['large', 'Large / Extra Large']],
-    exterior: [['', 'No exterior service'], ['basic', 'Basic wash'], ['wax', 'Wash + wax']],
+   exterior: [
+  ['', 'No exterior service'],
+  ['basic', 'Basic wash'],
+  ['wax', 'Wash + wax'],
+  ['full', 'Full exterior detail']
+],
     waxCoatingDuration: [
       ['', 'No wax coating'],
       ['oneMonth', '1 month'],
