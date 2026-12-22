@@ -923,6 +923,7 @@ function populateVehicleServiceFields() {
     exterior: panel.querySelector('.exterior-service')?.value || '',
     interior: panel.querySelector('.interior-service')?.value || '',
     fullDetail: panel.querySelector('.full-detail')?.checked || false,
+    seatsOnly: panel.querySelector('.seats-only-package')?.checked || false,
     tvCount: panel.querySelector('.tv-count')?.value || '',
     microwaveCount: panel.querySelector('.microwave-count')?.value || '',
     mattressCount: panel.querySelector('.mattress-count')?.value || '',
@@ -1077,6 +1078,7 @@ function populateVehicleServiceFields() {
 
     addGroupTitle('Vehicle details');
     const vehicleTypeField = addSelect('type', 'Vehicle type', 'vehicle-type');
+    const seatsOnlyField = addCheckbox('seatsOnly', 'Seats Only package (no other services)', 'seats-only-package');
     const vehicleSizeField = addSelect('size', 'Vehicle size', 'vehicle-size');
     const trailerOptionField = addCheckbox('hasTrailer', 'Trailer', 'has-trailer');
     trailerOptionField.label.classList.add('hidden', 'trailer-option-label');
@@ -1572,6 +1574,12 @@ function populateVehicleServiceFields() {
       seatbeltCleaningField.label
     );
 
+    seatsOnlyField.checkbox.addEventListener('change', () => {
+      updateInteriorAddOnVisibility();
+      updateExteriorAddOnVisibility();
+      calculateQuote();
+    });
+
     const updateInteriorAddOnVisibility = () => {
       const vehicleType = vehicleTypeField.select.value;
       const effectiveVehicleType = getEffectiveVehicleType(vehicleType);
@@ -1582,6 +1590,7 @@ function populateVehicleServiceFields() {
       const isSleeperCab = effectiveVehicleType === 'semiTruck' &&
         effectiveCabType === 'sleeperCab';
       const canCleanClosets = vehicleType === 'cabTruck' || isSleeperCab;
+      const seatsOnly = seatsOnlyField.checkbox.checked;
       const hasInteriorService = effectiveVehicleType === 'semiTruck'
         ? Boolean(semiTruckInteriorField.select.value)
         : Boolean(interiorField.select.value || fullDetailCheckbox.checked);
@@ -1602,7 +1611,7 @@ function populateVehicleServiceFields() {
         sleeperAdditionalWaxField.checkbox.checked ||
         dayCabAdditionalWaxField.checkbox.checked;
       if (!canCleanClosets) closetCountField.select.value = '';
-      if (!hasInteriorService) {
+      if (!hasInteriorService && !seatsOnly) {
         tvCountField.input.value = '0';
         microwaveCountField.input.value = '0';
         mattressCountField.select.value = '';
@@ -1620,11 +1629,47 @@ function populateVehicleServiceFields() {
         sleeperAdditionalWaxField.checkbox.checked = false;
         dayCabAdditionalWaxField.checkbox.checked = false;
       }
-      interiorAddOnGroup.classList.toggle('hidden', !hasInteriorService);
-      return !hasInteriorService && hasAddOnSelection;
+      if (seatsOnly) {
+        tvCountField.input.value = '0';
+        microwaveCountField.input.value = '0';
+        mattressCountField.select.value = '';
+        carpetCleaningField.checkbox.checked = false;
+        roofCleaningField.checkbox.checked = false;
+        seatbeltCleaningField.checkbox.checked = false;
+        extraServiceFields.petHair.checkbox.checked = false;
+        extraServiceFields.odor.checkbox.checked = false;
+        sleeperRefrigeratorField.checkbox.checked = false;
+        sleeperBedMattressField.select.value = '';
+        closetCountField.select.value = '';
+        sleeperCarpetsAndFlooringField.checkbox.checked = false;
+        sleeperAdditionalWaxField.checkbox.checked = false;
+        dayCabAdditionalWaxField.checkbox.checked = false;
+      }
+      interiorAddOnGroup.classList.toggle('hidden', !hasInteriorService && !seatsOnly);
+      seatGroupTitle.classList.toggle('hidden', !hasInteriorService && !seatsOnly);
+      seatMaterialField.label.classList.toggle('hidden', !hasInteriorService && !seatsOnly);
+      seatCountField.label.classList.toggle('hidden', !hasInteriorService && !seatsOnly);
+      return !hasInteriorService && !seatsOnly && hasAddOnSelection;
     };
 
     const updateExteriorAddOnVisibility = () => {
+      const seatsOnly = seatsOnlyField.checkbox.checked;
+      interiorServiceCategory.classList.toggle('hidden', false);
+      exteriorServiceCategory.classList.toggle('hidden', seatsOnly);
+      if (seatsOnly) {
+        exteriorField.select.value = '';
+        interiorField.select.value = '';
+        fullDetailCheckbox.checked = false;
+        truckCabExteriorField.select.value = '';
+        dayCabExteriorField.select.value = '';
+        sleeperCabExteriorField.select.value = '';
+        trailerServiceField.select.value = '';
+        wheelCleaningField.select.value = '';
+        wheelCountField.input.value = '';
+        aluminumWheelPolishingCheckbox.checked = false;
+        waxCoatingField.select.value = '';
+        engineCleaningField.checkbox.checked = false;
+      }
       const type = vehicleTypeField.select.value;
       const effectiveType = getEffectiveVehicleType(type);
       const isSemiTruck = effectiveType === 'semiTruck';
@@ -2315,6 +2360,7 @@ function calculateQuote(showEmptyFormError = false) {
     exteriorService: panel.querySelector('.exterior-service')?.value || '',
     interiorService: panel.querySelector('.interior-service')?.value || '',
     fullDetail: panel.querySelector('.full-detail')?.checked || false,
+    seatsOnly: panel.querySelector('.seats-only-package')?.checked || false,
     tvCount: panel.querySelector('.tv-count')?.value || '',
     microwaveCount: panel.querySelector('.microwave-count')?.value || '',
     mattressCount: panel.querySelector('.mattress-count')?.value || '',
@@ -2358,7 +2404,7 @@ function calculateQuote(showEmptyFormError = false) {
     const hasBillableTrailerWheelService = Boolean(
       detail.trailerWheelCleaning || detail.trailerAluminumWheelPolishing
     );
-    const hasCleaningSelection = detail.exteriorService || detail.interiorService || detail.fullDetail || detail.trailerService ||
+    const hasCleaningSelection = detail.seatsOnly || detail.exteriorService || detail.interiorService || detail.fullDetail || detail.trailerService ||
       detail.seatMaterial || detail.seatCount ||
       detail.condition || detail.carpetCleaning || detail.roofCleaning || detail.seatbeltCleaning || detail.petHair || detail.odor || hasTruckCabAddon || hasSleeperCabAddon ||
       hasClosetAddon || detail.wheelCleaning || detail.engineCleaning || detail.waxCoatingDuration || detail.trailerWheelCleaning ||
@@ -2371,6 +2417,8 @@ function calculateQuote(showEmptyFormError = false) {
       detail.truckCabExteriorWax ||
       detail.truckCabExteriorPolishing || detail.truckCabExteriorCeramic;
     if (!hasCleaningSelection) missingFields.push(`Vehicle ${detail.number} cleaning option`);
+    if (detail.seatsOnly && !detail.seatMaterial) missingFields.push(`Vehicle ${detail.number} seat material`);
+    if (detail.seatsOnly && !detail.seatCount) missingFields.push(`Vehicle ${detail.number} seat count`);
     if (detail.carpetCleaning && !detail.vehicleType) {
       missingFields.push(`Vehicle ${detail.number} vehicle type for carpet cleaning pricing`);
     }
