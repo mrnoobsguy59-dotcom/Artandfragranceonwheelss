@@ -11,16 +11,6 @@
   </head>
   <body>
 
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js")
-        .then(() => console.log("PWA service worker registered!"))
-        .catch((error) => console.error("Service worker failed:", error));
-    });
-  }
-</script>
-
     <div id="win95Error" class="win95-error hidden" role="alertdialog" aria-modal="true" aria-labelledby="win95ErrorTitle">
       <div class="win95-titlebar">
         <strong id="win95ErrorTitle">Quote Error</strong>
