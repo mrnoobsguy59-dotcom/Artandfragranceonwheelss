@@ -1212,3 +1212,15 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+.exterior-trailer-row {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+
+.exterior-trailer-row > label {
+  flex: 1;
+  min-width: 180px;
+  box-sizing: border-box;
+}
