@@ -2517,7 +2517,7 @@ function calculateQuote(showEmptyFormError = false) {
   let total = 0;
   const selectedItems = [];
 
-  const travelFee = serviceLocation === 'mobile' && distanceMiles > 0 ? 20 + (distanceMiles * 2) * 2 : 0;
+  const travelFee = serviceLocation === 'mobile' && distanceMiles > 0 ? distanceMiles * 1 : 0;
   serviceDetails.forEach((detail) => {
     const vehiclePrefix = `Vehicle ${detail.number} `;
     const needsHeavyVehicleQuote = heavyVehicleTypes.has(detail.vehicleType);
@@ -2786,19 +2786,11 @@ function calculateQuote(showEmptyFormError = false) {
       }
     }
   });
+total += travelFee;
 
-  total += travelFee;
-  if (travelFee > 0) {
-    selectedItems.push(`Mobile service fee: ${formatCurrency(travelFee)} ($20 base fee plus ${distanceMiles * 2} round-trip miles @ $2/mile)`);
-  }
-
-  const allVehicleSummary = vehicleDetails.map((vehicle, index) => {
-    const detail = serviceDetails[index] || {};
-    const identity = [vehicle.year, vehicle.make, vehicle.model].filter(Boolean).join(' ');
-    const vehicleDescription = [identity, getVehicleTypeDescription(detail)].filter(Boolean).join(' — ');
-    return `Vehicle ${vehicle.number}: ${vehicleDescription}`;
-  }).join(' | ');
-
+if (serviceLocation === 'mobile') {
+  selectedItems.push(`Mobile service fee: ${formatCurrency(travelFee)} (${distanceMiles * 2} round-trip miles @ $1/mile)`);
+}
   const vehicleDetailsSummary = vehicleDetails.map((vehicle, index) => {
     const detail = serviceDetails[index] || {};
     const isSleeperCab = detail.vehicleType === 'semiTruck' && detail.semiTruckCabType === 'sleeperCab';
@@ -3055,7 +3047,7 @@ function calculateQuote(showEmptyFormError = false) {
 
   latestVehicleQuote = {
     total,
-    vehicleName: allVehicleSummary || 'Vehicle details to be confirmed',
+    vehicleName: vehicleDetailsSummary || 'Vehicle details to be confirmed',
     serviceName: firstVehicleServices.filter(Boolean).join(' + ') || 'Selected services'
   };
 
@@ -3183,4 +3175,11 @@ function playSelectionSound() {
   gain.connect(selectionAudioContext.destination);
   oscillator.start(now);
   oscillator.stop(now + 0.1);
+}
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("PWA service worker registered!"))
+      .catch((error) => console.error("Service worker failed:", error));
+  });
 }
