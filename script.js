@@ -1088,7 +1088,7 @@ function populateVehicleServiceFields() {
     const seatsOnlyField = addCheckbox('seatsOnly', 'Seats Only package (no other services)', 'seats-only-package');
     const vehicleSizeField = addSelect('size', 'Vehicle size', 'vehicle-size');
     const trailerOptionField = addCheckbox('hasTrailer', 'Trailer', 'has-trailer');
-    trailerOptionField.label.classList.add('hidden', 'trailer-option-label');
+    trailerOptionField.label.classList.add('trailer-option-label');
     const trailerTypeLabel = document.createElement('label');
     trailerTypeLabel.className = 'hidden trailer-type-label';
     trailerTypeLabel.textContent = 'Trailer type';
@@ -1136,7 +1136,11 @@ function populateVehicleServiceFields() {
       calculateQuote();
     });
     const exteriorGroupTitle = addGroupTitle('Exterior services & add-ons');
+    const exteriorRow = document.createElement('div');
+exteriorRow.className = 'exterior-trailer-row';
     const exteriorField = addSelect('exterior', 'Choose an exterior service', 'exterior-service');
+    exteriorRow.append(exteriorField.label, trailerOptionField.label);
+panel.appendChild(exteriorRow);
     const interiorGroupTitle = addGroupTitle('Interior services & add-ons');
     const interiorField = addSelect('interior', 'Choose an interior service', 'interior-service');
 
@@ -1918,10 +1922,7 @@ function populateVehicleServiceFields() {
       const interiorOption = interiorField.select.querySelector('option[value="interior"]');
       vehicleSizeField.label.classList.toggle('hidden', isHeavyVehicle);
       vehicleSizeField.select.disabled = isHeavyVehicle;
-      trailerOptionField.label.classList.toggle('hidden', !isTruckCab);
-      if (isDirectCabType) {
-        trailerOptionField.label.classList.add('hidden');
-      }
+trailerOptionField.label.classList.remove('hidden');
       cabTruckWheelPackageOnlyField.checkbox.disabled = !isCabTruck;
       if (!isCabTruck) cabTruckWheelPackageOnlyField.checkbox.checked = false;
       semiTruckCabTitle.classList.add('hidden');
